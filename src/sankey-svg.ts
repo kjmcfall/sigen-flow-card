@@ -23,7 +23,17 @@ export interface RenderOptions {
   idPrefix: string;
 }
 
-function formatValue(v: number, unit: string): string {
+/** Above this many of the given unit, step up to the next SI prefix (e.g.
+ * "kWh" -> "MWh") instead of showing a 4-5 digit number -- a big Month/Year
+ * Solar or Grid total is much easier to read at a glance as "1.23 MWh" than
+ * "1234 kWh". Only steps up once (kilo -> mega), which is all real
+ * household/small-commercial energy totals ever need. */
+const UNIT_STEP_UP_THRESHOLD = 1000;
+
+export function formatValue(v: number, unit: string): string {
+  if (v >= UNIT_STEP_UP_THRESHOLD && unit.startsWith("k")) {
+    return formatValue(v / 1000, `M${unit.slice(1)}`);
+  }
   if (v >= 100) return `${v.toFixed(0)} ${unit}`;
   if (v >= 10) return `${v.toFixed(1)} ${unit}`;
   return `${v.toFixed(2)} ${unit}`;
